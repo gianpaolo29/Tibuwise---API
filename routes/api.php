@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AppBalanceController;
 use App\Http\Controllers\Api\V1\AppCoinController;
 use App\Http\Controllers\Api\V1\AppDeviceController;
 use App\Http\Controllers\Api\V1\AppGoalController;
+use App\Http\Controllers\Api\V1\AppResetController;
 use App\Http\Controllers\Api\V1\AppUnpairController;
 use App\Http\Controllers\Api\V1\AppWithdrawalController;
 use App\Http\Controllers\Api\V1\DeviceCoinController;
@@ -48,6 +49,7 @@ Route::middleware(['auth:app', 'throttle:60,1'])->prefix('v1/app')->group(functi
         Route::post('goals/{id}/reached', [AppGoalController::class, 'markReached']);
         Route::put('device', [AppDeviceController::class, 'update']);
         Route::post('withdrawals', [AppWithdrawalController::class, 'store'])->middleware('throttle:5,1');
+        Route::post('reset', [AppResetController::class, 'store']);
         Route::delete('unpair', [AppUnpairController::class, 'destroy'])->middleware('throttle:3,1');
     });
 });

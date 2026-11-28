@@ -15,6 +15,7 @@ class DeviceConfigController extends Controller
         $device = auth('device')->user();
 
         return response()->json([
+            'name' => $device->name,
             'balance' => $this->savings->getBalance($device),
             'paired' => $device->isPaired(),
             'config' => $device->config ?? [

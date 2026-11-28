@@ -22,6 +22,8 @@ use Illuminate\Support\Str;
  * @property bool $is_online
  * @property int|null $signal_strength
  * @property int $pending_uploads
+ * @property bool $pending_reset
+ * @property int|null $reset_amount_before
  * @property array|null $config
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -44,6 +46,7 @@ class Device extends Model implements Authenticatable
             'pairing_code_expires_at' => 'datetime',
             'last_heartbeat_at' => 'datetime',
             'is_online' => 'boolean',
+            'pending_reset' => 'boolean',
             'config' => 'array',
         ];
     }

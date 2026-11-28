@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\SavingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DeviceHeartbeatController extends Controller
 {
@@ -20,7 +21,42 @@ class DeviceHeartbeatController extends Controller
             'signal_strength' => ['nullable', 'integer', 'min:-100', 'max:0'],
             'firmware_version' => ['nullable', 'string', 'max:20', 'regex:/^[\w.\-]+$/'],
             'wifi_ssid' => ['nullable', 'string', 'max:32'],
+            'reset_ack' => ['nullable', 'boolean'],
         ]);
+
+        $savings = app(SavingsService::class);
+
+        // Jar confirms the reset: flush is done, total is zero.
+        // Now we create the withdrawal and clear the flag.
+        $resetAcked = $device->pending_reset
+            && ($data['reset_ack'] ?? false);
+
+        if ($resetAcked) {
+            DB::transaction(function () use ($device) {
+                $device = $device->lockForUpdate()->find($device->id);
+
+                // Use the snapshot from when the app requested the reset,
+                // not the live balance — coins uploaded between request and
+                // ack belong to the new cycle, not the withdrawal.
+                $amount = $device->reset_amount_before ?? 0;
+
+                if ($amount > 0) {
+                    $device->withdrawals()->create([
+                        'amount' => $amount,
+                        'note' => 'Jar reset',
+                        'keep_goal_progress' => false,
+                        'withdrawn_at' => now(),
+                    ]);
+                }
+
+                $device->update([
+                    'pending_reset' => false,
+                    'reset_amount_before' => null,
+                ]);
+            });
+
+            $device->refresh();
+        }
 
         $device->update([
             'last_heartbeat_at' => now(),
@@ -28,16 +64,14 @@ class DeviceHeartbeatController extends Controller
             'signal_strength' => $data['signal_strength'] ?? $device->signal_strength,
             'firmware_version' => $data['firmware_version'] ?? $device->firmware_version,
             'wifi_ssid' => $data['wifi_ssid'] ?? $device->wifi_ssid,
-            // Don't save pending_uploads from heartbeat — it's stale.
-            // The coin upload endpoint resets it to 0 when coins are received.
         ]);
-
-        $savings = app(SavingsService::class);
 
         return response()->json([
             'status' => 'ok',
+            'name' => $device->name,
             'paired' => $device->isPaired(),
             'balance' => $savings->getBalance($device),
+            'reset' => (bool) $device->pending_reset,
         ]);
     }
 }
