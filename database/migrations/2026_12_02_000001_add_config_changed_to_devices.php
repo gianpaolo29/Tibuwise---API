@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasColumn('devices', 'config_changed')) {
+            return;
+        }
+
         Schema::table('devices', function (Blueprint $table) {
             $table->boolean('config_changed')->default(false)->after('config');
         });
