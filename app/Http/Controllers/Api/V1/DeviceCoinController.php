@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\CoinDeposited;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCoinBatchRequest;
 use App\Http\Requests\StoreCoinRequest;
@@ -42,6 +43,8 @@ class DeviceCoinController extends Controller
 
         $this->badges->checkAndAward($device);
 
+        CoinDeposited::dispatch($device, $coin);
+
         return response()->json([
             'id' => $coin->id,
             'denomination' => $coin->denomination,
@@ -56,6 +59,7 @@ class DeviceCoinController extends Controller
         $now = Carbon::now();
         $inserted = 0;
         $skipped = 0;
+        $lastCoin = null;
 
         foreach ($request->validated('coins') as $coinData) {
             $clientId = $coinData['client_id'] ?? null;
@@ -66,7 +70,7 @@ class DeviceCoinController extends Controller
                 continue;
             }
 
-            $device->coins()->create([
+            $lastCoin = $device->coins()->create([
                 'denomination' => $coinData['denomination'],
                 'deposited_at' => $now->copy()->subSeconds($coinData['age_seconds']),
                 'received_at' => $now,
@@ -77,6 +81,7 @@ class DeviceCoinController extends Controller
 
         if ($inserted > 0) {
             $this->badges->checkAndAward($device);
+            CoinDeposited::dispatch($device, $lastCoin);
         }
 
         return response()->json([

@@ -25,6 +25,7 @@ class AppBalanceController extends Controller
         ]);
 
         return response()->json([
+            'device_id' => $device->id,
             'balance' => $device->pending_reset ? 0 : $this->savings->getBalance($device),
             'today_deposits' => $this->savings->getTodayDeposits($device),
             'today_coins' => $this->savings->getTodayCoinCount($device),

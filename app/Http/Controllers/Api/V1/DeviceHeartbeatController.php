@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\DeviceHeartbeat;
 use App\Http\Controllers\Controller;
 use App\Services\SavingsService;
 use Illuminate\Http\JsonResponse;
@@ -65,6 +66,10 @@ class DeviceHeartbeatController extends Controller
             'firmware_version' => $data['firmware_version'] ?? $device->firmware_version,
             'wifi_ssid' => $data['wifi_ssid'] ?? $device->wifi_ssid,
         ]);
+
+        if ($device->isPaired()) {
+            DeviceHeartbeat::dispatch($device);
+        }
 
         return response()->json([
             'status' => 'ok',

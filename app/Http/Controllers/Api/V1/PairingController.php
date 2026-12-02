@@ -72,6 +72,7 @@ class PairingController extends Controller
 
         return response()->json([
             'token' => $token->token,
+            'device_id' => $device->id,
             'device_name' => $device->name,
         ], 201);
     }
