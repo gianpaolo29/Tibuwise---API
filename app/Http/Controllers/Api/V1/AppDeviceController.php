@@ -18,6 +18,8 @@ class AppDeviceController extends Controller
         return response()->json([
             'id' => $device->id,
             'name' => $device->name,
+            'full_name' => $device->full_name,
+            'avatar_url' => $device->avatar_url,
             'mac_address' => $device->mac_address,
             'is_online' => $device->is_online,
             'wifi_ssid' => $device->wifi_ssid,
@@ -30,7 +32,7 @@ class AppDeviceController extends Controller
     }
 
     /**
-     * Rename the device.
+     * Update device name and profile.
      */
     public function update(Request $request): JsonResponse
     {
@@ -38,6 +40,7 @@ class AppDeviceController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'min:1', 'max:40'],
+            'full_name' => ['nullable', 'string', 'max:100'],
         ]);
 
         $name = strip_tags(trim($data['name']));
@@ -45,8 +48,44 @@ class AppDeviceController extends Controller
             return response()->json(['message' => 'Name cannot be empty.'], 422);
         }
 
-        $device->update(['name' => $name, 'config_changed' => true]);
+        $update = ['name' => $name, 'config_changed' => true];
 
-        return response()->json(['name' => $device->name]);
+        if (array_key_exists('full_name', $data)) {
+            $fullName = $data['full_name'] ? strip_tags(trim($data['full_name'])) : null;
+            $update['full_name'] = $fullName ?: null;
+        }
+
+        $device->update($update);
+
+        return response()->json([
+            'name' => $device->name,
+            'full_name' => $device->full_name,
+            'avatar_url' => $device->avatar_url,
+        ]);
+    }
+
+    /**
+     * Upload or replace device avatar.
+     */
+    public function uploadAvatar(Request $request): JsonResponse
+    {
+        $device = auth('app')->user();
+
+        $request->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        // Delete old avatar if exists
+        if ($device->avatar_path) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($device->avatar_path);
+        }
+
+        $path = $request->file('avatar')->store("avatars/{$device->id}", 'public');
+
+        $device->update(['avatar_path' => $path]);
+
+        return response()->json([
+            'avatar_url' => $device->avatar_url,
+        ]);
     }
 }

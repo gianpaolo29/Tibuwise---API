@@ -48,6 +48,7 @@ Route::middleware(['auth:app', 'throttle:60,1'])->prefix('v1/app')->group(functi
         Route::delete('goals/{id}', [AppGoalController::class, 'destroy']);
         Route::post('goals/{id}/reached', [AppGoalController::class, 'markReached']);
         Route::put('device', [AppDeviceController::class, 'update']);
+        Route::post('avatar', [AppDeviceController::class, 'uploadAvatar']);
         Route::post('withdrawals', [AppWithdrawalController::class, 'store'])->middleware('throttle:5,1');
         Route::post('reset', [AppResetController::class, 'store']);
         Route::delete('unpair', [AppUnpairController::class, 'destroy'])->middleware('throttle:3,1');

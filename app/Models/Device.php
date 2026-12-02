@@ -7,12 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
  * @property int $id
  * @property string $mac_address
  * @property string $name
+ * @property string|null $full_name
+ * @property string|null $avatar_path
  * @property string $api_key
  * @property string|null $pairing_code
  * @property Carbon|null $pairing_code_expires_at
@@ -96,5 +99,14 @@ class Device extends Model implements Authenticatable
     public function activeGoal(): ?Goal
     {
         return $this->goals()->where('is_active', true)->first();
+    }
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->avatar_path);
     }
 }
