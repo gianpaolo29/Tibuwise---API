@@ -14,6 +14,10 @@ class DeviceConfigController extends Controller
     {
         $device = auth('device')->user();
 
+        if ($device->config_changed) {
+            $device->update(['config_changed' => false]);
+        }
+
         return response()->json([
             'name' => $device->name,
             'balance' => $this->savings->getBalance($device),

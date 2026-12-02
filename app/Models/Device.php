@@ -25,6 +25,7 @@ use Illuminate\Support\Str;
  * @property bool $pending_reset
  * @property int|null $reset_amount_before
  * @property array|null $config
+ * @property bool $config_changed
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -48,6 +49,7 @@ class Device extends Model implements Authenticatable
             'is_online' => 'boolean',
             'pending_reset' => 'boolean',
             'config' => 'array',
+            'config_changed' => 'boolean',
         ];
     }
 

@@ -45,7 +45,7 @@ class AppDeviceController extends Controller
             return response()->json(['message' => 'Name cannot be empty.'], 422);
         }
 
-        $device->update(['name' => $name]);
+        $device->update(['name' => $name, 'config_changed' => true]);
 
         return response()->json(['name' => $device->name]);
     }

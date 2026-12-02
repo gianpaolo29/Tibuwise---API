@@ -71,12 +71,19 @@ class DeviceHeartbeatController extends Controller
             DeviceHeartbeat::dispatch($device);
         }
 
+        $configChanged = $device->config_changed;
+
+        if ($configChanged) {
+            $device->update(['config_changed' => false]);
+        }
+
         return response()->json([
             'status' => 'ok',
             'name' => $device->name,
             'paired' => $device->isPaired(),
             'balance' => $savings->getBalance($device),
             'reset' => (bool) $device->pending_reset,
+            'config_changed' => (bool) $configChanged,
         ]);
     }
 }
