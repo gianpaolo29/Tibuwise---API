@@ -19,7 +19,7 @@ class StoreCoinBatchRequest extends FormRequest
             'coins' => ['required', 'array', 'min:1', 'max:100'],
             'coins.*.denomination' => ['required', 'integer', Rule::in(Coin::VALID_DENOMINATIONS)],
             'coins.*.age_seconds' => ['required', 'integer', 'min:0', 'max:604800'],
-            'coins.*.client_id' => ['required', 'string', 'max:64', 'regex:/^[a-zA-Z0-9_-]+$/'],
+            'coins.*.client_id' => ['nullable', 'string', 'max:64', 'regex:/^[a-zA-Z0-9_-]+$/'],
         ];
     }
 }

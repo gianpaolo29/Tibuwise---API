@@ -17,7 +17,7 @@ class StoreCoinRequest extends FormRequest
     {
         return [
             'denomination' => ['required', 'integer', Rule::in(Coin::VALID_DENOMINATIONS)],
-            'deposited_at' => ['required', 'date', 'before_or_equal:+5 minutes'],
+            'deposited_at' => ['required', 'date', 'before_or_equal:' . now()->addMinutes(5)->toIso8601String()],
             'client_id' => ['nullable', 'string', 'max:64', 'regex:/^[a-zA-Z0-9_-]+$/'],
         ];
     }

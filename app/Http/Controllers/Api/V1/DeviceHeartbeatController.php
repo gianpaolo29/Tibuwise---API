@@ -22,6 +22,7 @@ class DeviceHeartbeatController extends Controller
             'signal_strength' => ['nullable', 'integer', 'min:-100', 'max:0'],
             'firmware_version' => ['nullable', 'string', 'max:20', 'regex:/^[\w.\-]+$/'],
             'wifi_ssid' => ['nullable', 'string', 'max:32'],
+            'device_id' => ['nullable', 'string', 'max:20'],
             'reset_ack' => ['nullable', 'boolean'],
         ]);
 
@@ -65,6 +66,7 @@ class DeviceHeartbeatController extends Controller
             'signal_strength' => $data['signal_strength'] ?? $device->signal_strength,
             'firmware_version' => $data['firmware_version'] ?? $device->firmware_version,
             'wifi_ssid' => $data['wifi_ssid'] ?? $device->wifi_ssid,
+            'device_id' => $data['device_id'] ?? $device->device_id,
         ]);
 
         if ($device->isPaired()) {

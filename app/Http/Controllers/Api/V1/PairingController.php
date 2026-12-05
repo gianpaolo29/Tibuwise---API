@@ -39,6 +39,7 @@ class PairingController extends Controller
     {
         $data = $request->validate([
             'code' => ['required', 'string', 'size:6', 'regex:/^\d{6}$/'],
+            'phone_id' => ['required', 'string', 'max:64'],
         ]);
 
         $device = Device::where('pairing_code', $data['code'])
@@ -58,10 +59,19 @@ class PairingController extends Controller
             ], 422);
         }
 
+        // One jar per phone — check if this phone is already paired to another device
+        $existingToken = AppToken::where('phone_id', $data['phone_id'])->first();
+        if ($existingToken) {
+            return response()->json([
+                'message' => 'This phone is already paired to another jar. Unpair first.',
+            ], 422);
+        }
+
         $token = AppToken::create([
             'device_id' => $device->id,
             'token' => AppToken::generateToken(),
             'name' => 'Phone',
+            'phone_id' => $data['phone_id'],
         ]);
 
         // Clear the pairing code
