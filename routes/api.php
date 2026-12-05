@@ -62,5 +62,6 @@ Route::middleware(['auth:app', 'throttle:60,1'])->prefix('v1/app')->group(functi
 */
 Route::middleware('throttle:10,1')->prefix('v1')->group(function () {
     Route::post('pair', [PairingController::class, 'claim']);
+    Route::post('unpair', [AppUnpairController::class, 'destroyByPhoneId'])->middleware('throttle:3,1');
     Route::post('device/register', [DeviceRegisterController::class, 'register'])->middleware('throttle:5,1');
 });
