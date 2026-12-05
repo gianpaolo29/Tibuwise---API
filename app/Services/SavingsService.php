@@ -145,7 +145,7 @@ class SavingsService
             ->where('deposited_at', '>=', $windowStart)
             ->sum('denomination');
 
-        $dailyAverage = $recentTotal / $windowDays;
+        $dailyAverage = $recentTotal / max(1, $windowDays);
 
         if ($dailyAverage <= 0) {
             return null;

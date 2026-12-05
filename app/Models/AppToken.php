@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
     'device_id',
     'token',
     'name',
+    'phone_id',
     'expo_push_token',
     'reminder_time',
 ])]

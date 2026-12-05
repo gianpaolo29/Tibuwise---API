@@ -22,8 +22,8 @@ class AppGoalController extends Controller
             ->first();
 
         $completed = $device->goals()
-            ->where('status', 'completed')
-            ->orderByDesc('reached_at')
+            ->whereIn('status', ['completed', 'cancelled'])
+            ->orderByDesc('updated_at')
             ->get();
 
         $activeData = null;

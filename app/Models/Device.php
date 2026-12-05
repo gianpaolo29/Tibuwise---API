@@ -53,6 +53,7 @@ class Device extends Model implements Authenticatable
             'pending_reset' => 'boolean',
             'config' => 'array',
             'config_changed' => 'boolean',
+            'streak_freeze_used_at' => 'date',
         ];
     }
 
