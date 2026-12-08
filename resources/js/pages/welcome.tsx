@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { dashboard, login } from '@/routes';
-import { Download, Target, Trophy, Flame, Smartphone, TrendingUp, Coins, ArrowRight, Menu, X } from 'lucide-react';
+import { Download, Target, Trophy, Flame, Smartphone, TrendingUp, Coins, ArrowRight, Menu, X, Sparkles } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motionCSSVars, useReducedMotion } from '@/lib/motion';
 import Reveal from '@/components/motion/Reveal';
@@ -10,7 +10,7 @@ const SPLASH_MIN_MS = 1200;
 const SPLASH_MAX_MS = 2500;
 const SPLASH_EXIT_MS = 350;
 
-// Object entrance order: big items first, alternating sides, coins last
+// Object entrance order
 const OBJECT_ORDER = [
     'streak', 'target', 'calendar', 'student-id', 'trophy', '20peso', '1peso', '10peso', '5peso',
 ] as const;
@@ -44,7 +44,6 @@ export default function Welcome() {
 
     // Preload hero images and manage splash exit
     useEffect(() => {
-        // Check if return visit
         if (sessionStorage.getItem('tw-visited')) {
             isReturn.current = true;
         }
@@ -54,7 +53,6 @@ export default function Welcome() {
         const splashMin = isReturn.current ? 400 : SPLASH_MIN_MS;
         const splashMax = isReturn.current ? 1200 : SPLASH_MAX_MS;
 
-        // Images to preload
         const imageSrcs = [
             '/images/landing/app-screenshot.png',
             '/images/landing/calendar.png', '/images/landing/streak.png',
@@ -80,30 +78,25 @@ export default function Welcome() {
 
             setSplashExiting(true);
 
-            // Fade out the HTML splash element
             const el = document.getElementById('tw-splash');
             if (el) {
                 el.classList.add('is-exiting');
                 setTimeout(() => el.classList.add('is-hidden'), SPLASH_EXIT_MS);
             }
 
-            // Phase 3: hero build starts 150ms before splash fully fades
             setTimeout(() => {
                 setPhase('hero-build');
                 setHeroVisible(true);
 
-                // Phase 4: objects pop in
                 setTimeout(() => {
                     setPhase('objects');
                     setObjectsVisible(true);
 
-                    // Phase 5: idle
                     setTimeout(() => setPhase('idle'), 700 * speedFactor);
                 }, 300 * speedFactor);
             }, 200 * speedFactor);
         };
 
-        // Wait for both: min time AND images loaded (with hard cap)
         const hardCap = setTimeout(exitSplash, splashMax);
 
         loadImages().then(() => {
@@ -112,13 +105,11 @@ export default function Welcome() {
             setTimeout(exitSplash, remaining);
         });
 
-        // Scroll handler
         const onScroll = () => {
             setScrolled(window.scrollY > 60);
             const docHeight = document.documentElement.scrollHeight - window.innerHeight;
             setScrollProgress(docHeight > 0 ? window.scrollY / docHeight : 0);
 
-            // Hero parallax: scale down phone + fade headline as user scrolls past hero
             const heroHeight = heroRef.current?.offsetHeight || 600;
             const progress = Math.min(window.scrollY / heroHeight, 1);
             setHeroParallax({
@@ -138,18 +129,16 @@ export default function Welcome() {
     useEffect(() => {
         if (phase !== 'idle') return;
 
-        // Check for hover device
         const hasHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
         if (!hasHover) return;
 
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (prefersReduced) return;
 
-        // Initialize lerp positions
         const objCount = objectRefs.current.length;
         lerpPos.current = Array.from({ length: objCount }, () => ({ x: 0, y: 0 }));
 
-        const strengths = [18, 16, 14, 16, 10, 8, 6, 6, 5]; // per object
+        const strengths = [18, 16, 14, 16, 10, 8, 6, 6, 5];
 
         const onMouseMove = (e: MouseEvent) => {
             const hero = heroRef.current;
@@ -200,19 +189,9 @@ export default function Welcome() {
         objectRefs.current[i] = el;
     }, []);
 
-    // Each object's offset FROM center phone TO its final position
-    // When not visible: translate back toward center (negate these values)
-    // Format: [translateX toward center, translateY toward center] in px
     const objOffsets: [number, number][] = [
-        [120, -30],   // 0: streak mid-left → comes from center-right
-        [-110, 50],   // 1: target upper-right → comes from center-left
-        [100, 50],    // 2: calendar upper-left → comes from center-right
-        [-120, -20],  // 3: student-id mid-right → comes from center-left
-        [80, -40],    // 4: trophy lower-left → comes from center-right
-        [-70, -40],   // 5: 20peso lower-right → comes from center-left
-        [50, 30],     // 6: 1peso near-left → comes from center
-        [-40, 40],    // 7: 10peso near-right → comes from center
-        [-35, -20],   // 8: 5peso near-right → comes from center
+        [120, -30], [-110, 50], [100, 50], [-120, -20],
+        [80, -40], [-70, -40], [50, 30], [-40, 40], [-35, -20],
     ];
 
     const objStyle = (index: number): React.CSSProperties => {
@@ -231,37 +210,42 @@ export default function Welcome() {
         };
     };
 
-    const speedFactor = isReturn.current ? 0.6 : 1;
-
     return (
         <>
             <Head title="Tibuwise" />
 
-            <div className={`min-h-screen bg-[#FAFBFC] text-gray-900 antialiased`} aria-busy={phase === 'splash'}>
+            <div className="tw-landing min-h-screen text-gray-900 antialiased" aria-busy={phase === 'splash'}>
+
+                {/* Ambient background */}
+                <div className="tw-ambient-bg" aria-hidden="true" />
 
                 {/* Scroll progress bar */}
                 <div
                     aria-hidden="true"
-                    className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-sky-600 via-sky-400 to-sky-200"
-                    style={{ transform: `scaleX(${scrollProgress})` }}
+                    className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left"
+                    style={{
+                        background: 'linear-gradient(90deg, #0ea5e9, #38bdf8, #7dd3fc)',
+                        transform: `scaleX(${scrollProgress})`,
+                        boxShadow: '0 0 12px rgba(14,165,233,0.4)',
+                    }}
                 />
 
                 {/* ====== NAVBAR ====== */}
                 <div
-                    className={`fixed top-0 left-0 right-0 z-50 flex justify-center pt-0 md:pt-4 px-0 md:px-5 lg:px-8`}
+                    className="fixed top-0 left-0 right-0 z-50 flex justify-center pt-0 md:pt-4 px-0 md:px-5 lg:px-8"
                     style={{
                         opacity: heroVisible ? 1 : 0,
-                        transform: heroVisible ? 'translateY(0)' : 'translateY(-8px)',
-                        transition: `opacity 400ms ease-out, transform 400ms ease-out`,
+                        transform: heroVisible ? 'translateY(0)' : 'translateY(-12px)',
+                        transition: 'opacity 500ms ease-out 100ms, transform 500ms cubic-bezier(0.22,1,0.36,1) 100ms',
                     }}
                 >
                     <nav className={`flex items-center justify-between px-4 py-2.5 sm:px-5 lg:px-6 transition-all duration-500 ease-out ${
                         scrolled
-                            ? 'max-w-[600px] w-full rounded-full bg-white border border-gray-200/50 shadow-[0_4px_24px_rgba(0,0,0,0.08)] md:mt-0 mt-2 mx-4 md:mx-0'
+                            ? 'max-w-[600px] w-full rounded-full bg-white/80 backdrop-blur-xl border border-gray-200/40 shadow-[0_4px_30px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.04)] md:mt-0 mt-2 mx-4 md:mx-0'
                             : 'max-w-[1200px] w-full rounded-none md:rounded-full bg-transparent border border-transparent'
                     }`}>
-                        <div className="flex items-center gap-2">
-                            <img src="/tibuwise-icon.png" alt="Tibuwise" className="w-8 h-8 rounded-xl" />
+                        <div className="flex items-center gap-2.5">
+                            <img src="/tibuwise-icon.png" alt="Tibuwise" className="w-8 h-8 rounded-xl shadow-sm" />
                             <span className="text-[15px] font-semibold tracking-tight text-gray-900">Tibuwise</span>
                         </div>
                         <div className="hidden md:flex items-center gap-7 text-[14px] text-gray-500">
@@ -271,28 +255,28 @@ export default function Welcome() {
                         </div>
                         <div className="flex items-center gap-2">
                             {auth.user ? (
-                                <Link href={dashboard()} className="inline-flex items-center gap-1.5 rounded-full bg-gray-900 text-white hover:bg-gray-800 px-4 sm:px-5 py-2 text-[12px] sm:text-[13px] font-semibold transition-all">Dashboard</Link>
+                                <Link href={dashboard()} className="inline-flex items-center gap-1.5 rounded-full bg-gray-900 text-white hover:bg-gray-800 px-4 sm:px-5 py-2 text-[12px] sm:text-[13px] font-semibold transition-all shadow-[0_2px_8px_rgba(0,0,0,0.12)]">Dashboard</Link>
                             ) : (
-                                <Link href={login()} className="download-btn inline-flex items-center gap-1.5 rounded-full bg-gray-900 text-white hover:bg-gray-800 px-4 sm:px-5 py-2 text-[12px] sm:text-[13px] font-semibold transition-all">
+                                <Link href={login()} className="download-btn inline-flex items-center gap-1.5 rounded-full bg-gray-900 text-white hover:bg-gray-800 px-4 sm:px-5 py-2 text-[12px] sm:text-[13px] font-semibold transition-all shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
                                     <Download className="download-btn-icon w-3.5 h-3.5 transition-transform" />
                                     Download
                                 </Link>
                             )}
                             <button
                                 onClick={() => setMenuOpen(!menuOpen)}
-                                className="md:hidden w-9 h-9 flex items-center justify-center rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all"
+                                className="md:hidden w-9 h-9 flex items-center justify-center rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-100/80 transition-all"
                             >
                                 {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                             </button>
                         </div>
                     </nav>
-                    <div className={`absolute top-full left-4 right-4 sm:left-5 sm:right-5 mt-2 bg-white rounded-2xl border border-gray-200/50 shadow-[0_8px_30px_rgba(0,0,0,0.1)] overflow-hidden transition-all duration-300 md:hidden ${
+                    <div className={`absolute top-full left-4 right-4 sm:left-5 sm:right-5 mt-2 bg-white/90 backdrop-blur-xl rounded-2xl border border-gray-200/40 shadow-[0_8px_40px_rgba(0,0,0,0.08)] overflow-hidden transition-all duration-300 md:hidden ${
                         menuOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-2 pointer-events-none'
                     }`}>
                         <div className="flex flex-col py-2">
-                            <a href="#how-it-works" onClick={() => setMenuOpen(false)} className="px-5 py-3 text-[15px] font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors">Help</a>
-                            <a href="#features" onClick={() => setMenuOpen(false)} className="px-5 py-3 text-[15px] font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors">About</a>
-                            <a href="#cta" onClick={() => setMenuOpen(false)} className="px-5 py-3 text-[15px] font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors">Support</a>
+                            <a href="#how-it-works" onClick={() => setMenuOpen(false)} className="px-5 py-3 text-[15px] font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50/80 transition-colors">Help</a>
+                            <a href="#features" onClick={() => setMenuOpen(false)} className="px-5 py-3 text-[15px] font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50/80 transition-colors">About</a>
+                            <a href="#cta" onClick={() => setMenuOpen(false)} className="px-5 py-3 text-[15px] font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50/80 transition-colors">Support</a>
                         </div>
                     </div>
                 </div>
@@ -301,7 +285,14 @@ export default function Welcome() {
                 <div className="h-14 md:h-20"></div>
 
                 {/* ====== HERO ====== */}
-                <section className="relative" ref={heroRef}>
+                <section className="relative overflow-hidden" ref={heroRef}>
+
+                    {/* Hero glow orbs */}
+                    <div className="tw-hero-glow" aria-hidden="true">
+                        <div className="tw-glow-orb tw-glow-orb-1" />
+                        <div className="tw-glow-orb tw-glow-orb-2" />
+                        <div className="tw-glow-orb tw-glow-orb-3" />
+                    </div>
 
                     <div className="relative max-w-[1200px] mx-auto px-4 sm:px-6 pt-2 sm:pt-4 lg:pt-10">
                         <div className="relative flex items-start justify-center" style={{ minHeight: 'clamp(320px, 55vw, 520px)' }}>
@@ -311,7 +302,7 @@ export default function Welcome() {
                             {/* 0: Streak (mid-left, LARGE) */}
                             <div
                                 ref={setObjRef(0)}
-                                className={`absolute top-[40%] sm:top-[32%] lg:top-[28%] left-[-3%] sm:left-[-1%] lg:left-[2%] will-change-transform`}
+                                className="absolute top-[40%] sm:top-[32%] lg:top-[28%] left-[-3%] sm:left-[-1%] lg:left-[2%] will-change-transform"
                                 style={objStyle(0)}
                             >
                                 <div className="animate-float-medium">
@@ -322,7 +313,7 @@ export default function Welcome() {
                             {/* 1: Target (upper-right) */}
                             <div
                                 ref={setObjRef(1)}
-                                className={`absolute top-[0%] right-[1%] sm:right-[4%] lg:right-[10%] will-change-transform`}
+                                className="absolute top-[0%] right-[1%] sm:right-[4%] lg:right-[10%] will-change-transform"
                                 style={objStyle(1)}
                             >
                                 <div className="animate-float-medium">
@@ -333,7 +324,7 @@ export default function Welcome() {
                             {/* 2: Calendar (upper-left) */}
                             <div
                                 ref={setObjRef(2)}
-                                className={`absolute top-[0%] left-[1%] sm:left-[4%] lg:left-[12%] will-change-transform`}
+                                className="absolute top-[0%] left-[1%] sm:left-[4%] lg:left-[12%] will-change-transform"
                                 style={objStyle(2)}
                             >
                                 <div className="animate-float-slow">
@@ -344,7 +335,7 @@ export default function Welcome() {
                             {/* 3: Student ID (mid-right, LARGE) */}
                             <div
                                 ref={setObjRef(3)}
-                                className={`absolute top-[38%] sm:top-[28%] lg:top-[24%] right-[-3%] sm:right-[-1%] lg:right-[2%] will-change-transform`}
+                                className="absolute top-[38%] sm:top-[28%] lg:top-[24%] right-[-3%] sm:right-[-1%] lg:right-[2%] will-change-transform"
                                 style={objStyle(3)}
                             >
                                 <div className="animate-float-slow">
@@ -355,7 +346,7 @@ export default function Welcome() {
                             {/* 4: Trophy (lower-left) */}
                             <div
                                 ref={setObjRef(4)}
-                                className={`absolute bottom-[6%] left-[3%] sm:left-[8%] lg:left-[12%] hidden sm:block will-change-transform`}
+                                className="absolute bottom-[6%] left-[3%] sm:left-[8%] lg:left-[12%] hidden sm:block will-change-transform"
                                 style={objStyle(4)}
                             >
                                 <div className="animate-float-fast">
@@ -366,7 +357,7 @@ export default function Welcome() {
                             {/* 5: 20 peso (lower-right) */}
                             <div
                                 ref={setObjRef(5)}
-                                className={`absolute bottom-[6%] right-[3%] sm:right-[6%] lg:right-[10%] hidden sm:block will-change-transform`}
+                                className="absolute bottom-[6%] right-[3%] sm:right-[6%] lg:right-[10%] hidden sm:block will-change-transform"
                                 style={objStyle(5)}
                             >
                                 <div className="animate-float-fast">
@@ -377,7 +368,7 @@ export default function Welcome() {
                             {/* 6: 1 peso coin (desktop) */}
                             <div
                                 ref={setObjRef(6)}
-                                className={`absolute top-[18%] left-[26%] hidden lg:block will-change-transform`}
+                                className="absolute top-[18%] left-[26%] hidden lg:block will-change-transform"
                                 style={objStyle(6)}
                             >
                                 <div className="animate-float-fast">
@@ -388,7 +379,7 @@ export default function Welcome() {
                             {/* 7: 10 peso coin (desktop) */}
                             <div
                                 ref={setObjRef(7)}
-                                className={`absolute top-[10%] right-[28%] hidden lg:block will-change-transform`}
+                                className="absolute top-[10%] right-[28%] hidden lg:block will-change-transform"
                                 style={objStyle(7)}
                             >
                                 <div className="animate-float-slow">
@@ -399,7 +390,7 @@ export default function Welcome() {
                             {/* 8: 5 peso coin (desktop) */}
                             <div
                                 ref={setObjRef(8)}
-                                className={`absolute bottom-[18%] right-[20%] hidden lg:block will-change-transform`}
+                                className="absolute bottom-[18%] right-[20%] hidden lg:block will-change-transform"
                                 style={objStyle(8)}
                             >
                                 <div className="animate-float-medium">
@@ -414,15 +405,26 @@ export default function Welcome() {
                                     opacity: heroVisible ? 1 : 0,
                                     transform: heroVisible
                                         ? (reducedMotion ? 'scale(1) translateY(0)' : `scale(${heroParallax.scale}) translateY(0)`)
-                                        : 'scale(0.96) translateY(20px)',
-                                    filter: heroVisible ? 'blur(0px)' : 'blur(8px)',
+                                        : 'scale(0.92) translateY(32px)',
+                                    filter: heroVisible
+                                        ? 'drop-shadow(0 8px 40px rgba(14,165,233,0.45)) drop-shadow(0 4px 16px rgba(14,165,233,0.3))'
+                                        : 'blur(10px)',
                                     transition: heroVisible
-                                        ? 'opacity 550ms ease-out 120ms, filter 550ms ease-out 120ms'
-                                        : 'opacity 550ms ease-out 120ms, transform 550ms cubic-bezier(0.22,1,0.36,1) 120ms, filter 550ms ease-out 120ms',
+                                        ? 'opacity 600ms ease-out 80ms, filter 800ms ease-out 300ms'
+                                        : 'opacity 600ms ease-out 80ms, transform 600ms cubic-bezier(0.22,1,0.36,1) 80ms, filter 600ms ease-out 80ms',
                                 }}
                             >
+                                {/* Phone glow ring */}
                                 <div
-                                    className="overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] shadow-[0_8px_60px_rgba(14,165,233,0.3),0_4px_20px_rgba(14,165,233,0.15)]"
+                                    className="tw-phone-glow"
+                                    style={{
+                                        opacity: heroVisible ? 1 : 0,
+                                        transition: 'opacity 1200ms ease-out 400ms',
+                                    }}
+                                    aria-hidden="true"
+                                />
+                                <div
+                                    className="overflow-hidden rounded-[1.5rem] sm:rounded-[2rem]"
                                     style={{
                                         maxHeight: 'clamp(280px, 48vw, 420px)',
                                         maskImage: 'linear-gradient(to bottom, black 70%, transparent 100%)',
@@ -445,19 +447,21 @@ export default function Welcome() {
                                 className="inline-block"
                                 style={{
                                     opacity: heroVisible ? 1 : 0,
-                                    transform: heroVisible ? 'translateY(0)' : 'translateY(24px)',
-                                    transition: `opacity 500ms cubic-bezier(0.22,1,0.36,1), transform 500ms cubic-bezier(0.22,1,0.36,1)`,
+                                    transform: heroVisible ? 'translateY(0)' : 'translateY(28px)',
+                                    filter: heroVisible ? 'blur(0px)' : 'blur(4px)',
+                                    transition: 'opacity 600ms cubic-bezier(0.22,1,0.36,1) 200ms, transform 600ms cubic-bezier(0.22,1,0.36,1) 200ms, filter 600ms ease-out 200ms',
                                 }}
                             >
                                 Teach kids to save,
                             </span>
                             <br />
                             <span
-                                className="inline-block bg-gradient-to-r from-sky-400 to-sky-600 bg-clip-text text-transparent"
+                                className="tw-gradient-text inline-block"
                                 style={{
                                     opacity: heroVisible ? 1 : 0,
-                                    transform: heroVisible ? 'translateY(0)' : 'translateY(24px)',
-                                    transition: `opacity 500ms cubic-bezier(0.22,1,0.36,1) 80ms, transform 500ms cubic-bezier(0.22,1,0.36,1) 80ms`,
+                                    transform: heroVisible ? 'translateY(0)' : 'translateY(28px)',
+                                    filter: heroVisible ? 'blur(0px)' : 'blur(4px)',
+                                    transition: 'opacity 600ms cubic-bezier(0.22,1,0.36,1) 300ms, transform 600ms cubic-bezier(0.22,1,0.36,1) 300ms, filter 600ms ease-out 300ms',
                                 }}
                             >
                                 coin by coin.
@@ -471,7 +475,8 @@ export default function Welcome() {
                         style={{
                             opacity: heroVisible ? 1 : 0,
                             transform: heroVisible ? 'translateY(0)' : 'translateY(24px)',
-                            transition: `opacity 500ms cubic-bezier(0.22,1,0.36,1) 160ms, transform 500ms cubic-bezier(0.22,1,0.36,1) 160ms`,
+                            filter: heroVisible ? 'blur(0px)' : 'blur(3px)',
+                            transition: 'opacity 600ms cubic-bezier(0.22,1,0.36,1) 400ms, transform 600ms cubic-bezier(0.22,1,0.36,1) 400ms, filter 600ms ease-out 400ms',
                         }}
                     >
                         <p className="text-[15px] sm:text-base md:text-lg text-gray-400 max-w-xl mx-auto leading-relaxed font-medium">
@@ -482,13 +487,13 @@ export default function Welcome() {
                             className="mt-6 sm:mt-8 flex flex-col items-center"
                             style={{
                                 opacity: heroVisible ? 1 : 0,
-                                transform: heroVisible ? 'translateY(0)' : 'translateY(24px)',
-                                transition: `opacity 500ms cubic-bezier(0.22,1,0.36,1) 240ms, transform 500ms cubic-bezier(0.22,1,0.36,1) 240ms`,
+                                transform: heroVisible ? 'translateY(0) scale(1)' : 'translateY(16px) scale(0.97)',
+                                transition: 'opacity 600ms cubic-bezier(0.22,1,0.36,1) 520ms, transform 600ms cubic-bezier(0.22,1,0.36,1) 520ms',
                             }}
                         >
                             <Link
                                 href={login()}
-                                className="download-btn group inline-flex items-center gap-3 sm:gap-4 rounded-full bg-gray-900 pl-4 pr-5 sm:pl-5 sm:pr-6 py-2.5 sm:py-3 hover:bg-gray-800 transition-all shadow-[0_4px_20px_rgba(0,0,0,0.15)] hover:shadow-[0_6px_28px_rgba(0,0,0,0.2)]"
+                                className="download-btn group inline-flex items-center gap-3 sm:gap-4 rounded-full bg-gray-900 pl-4 pr-5 sm:pl-5 sm:pr-6 py-2.5 sm:py-3 hover:bg-gray-800 transition-all shadow-[0_4px_24px_rgba(0,0,0,0.12),0_1px_3px_rgba(0,0,0,0.08)]"
                             >
                                 <img src="/tibuwise-icon.png" alt="Tibuwise" className="w-8 h-8 sm:w-9 sm:h-9 rounded-full shrink-0 object-cover" />
                                 <div className="text-left">
@@ -497,19 +502,26 @@ export default function Welcome() {
                                 </div>
                                 <Download className="download-btn-icon w-4 h-4 sm:w-5 sm:h-5 text-white ml-0.5 transition-transform" />
                             </Link>
-                            <p className="mt-2.5 text-[12px] sm:text-[13px] text-gray-400">Version 1.0.0 &middot; Android 8+ &middot; Free, no ads</p>
+                            <p className="mt-2.5 text-[12px] sm:text-[13px] text-gray-400/70">Version 1.0.0 &middot; Android 8+ &middot; Free, no ads</p>
                         </div>
                     </div>
                 </section>
 
                 {/* ====== HOW IT WORKS ====== */}
-                <section id="how-it-works" className="py-20 lg:py-28 bg-white border-t border-gray-100/60">
+                <section id="how-it-works" className="tw-section-divider py-20 lg:py-28 bg-white relative">
                     <div className="max-w-4xl mx-auto px-6 lg:px-12">
                         <div className="text-center mb-14">
-                            <p className="text-xs font-bold uppercase tracking-[0.2em] text-sky-500 mb-3">How it works</p>
-                            <h2 className="text-3xl md:text-[2.8rem] font-extrabold text-gray-900 tracking-[-0.02em]">
-                                Simple as <span className="bg-gradient-to-r from-sky-400 to-sky-600 bg-clip-text text-transparent">1-2-3</span>
-                            </h2>
+                            <Reveal>
+                                <div className="tw-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-[0.15em] text-sky-600 mb-4">
+                                    <Sparkles className="w-3 h-3" />
+                                    How it works
+                                </div>
+                            </Reveal>
+                            <Reveal delay={40}>
+                                <h2 className="text-3xl md:text-[2.8rem] font-extrabold text-gray-900 tracking-[-0.02em]">
+                                    Simple as <span className="tw-gradient-text">1-2-3</span>
+                                </h2>
+                            </Reveal>
                         </div>
                         <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
                             {[
@@ -517,13 +529,13 @@ export default function Welcome() {
                                 { step: '2', icon: Coins, title: 'Drop Coins In', desc: 'Your child drops real coins into the device. Every deposit is instantly tracked.' },
                                 { step: '3', icon: Target, title: 'Set Goals & Earn', desc: 'Set savings goals, maintain streaks, and collect badges along the way.' },
                             ].map(({ step, icon: Icon, title, desc }, i) => (
-                                <Reveal key={step} delay={i * 60}>
-                                    <div className="text-center group">
+                                <Reveal key={step} delay={i * 80}>
+                                    <div className="tw-step-card text-center group">
                                         <div className="relative mx-auto w-14 h-14 mb-5">
-                                            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center border border-gray-100 shadow-sm group-hover:shadow-md transition-shadow">
+                                            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center border border-gray-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.03)] group-hover:shadow-[0_4px_16px_rgba(14,165,233,0.12)] transition-all duration-300">
                                                 <Icon className="w-6 h-6 text-sky-500" />
                                             </div>
-                                            <div className="absolute -top-1.5 -right-1.5 w-6 h-6 bg-gradient-to-br from-sky-400 to-sky-600 rounded-full flex items-center justify-center text-white text-[10px] font-bold shadow-sm">
+                                            <div className="absolute -top-1.5 -right-1.5 w-6 h-6 bg-gradient-to-br from-sky-400 to-sky-600 rounded-full flex items-center justify-center text-white text-[10px] font-bold shadow-[0_2px_8px_rgba(14,165,233,0.3)]">
                                                 {step}
                                             </div>
                                         </div>
@@ -537,18 +549,27 @@ export default function Welcome() {
                 </section>
 
                 {/* ====== FEATURES ====== */}
-                <section id="features" className="py-20 lg:py-28 bg-[#FAFBFC] border-t border-gray-100/60">
+                <section id="features" className="tw-section-divider py-20 lg:py-28 bg-[#FAFBFC] relative">
                     <div className="max-w-6xl mx-auto px-6 lg:px-12">
                         <div className="text-center mb-14">
-                            <p className="text-xs font-bold uppercase tracking-[0.2em] text-sky-500 mb-3">Features</p>
-                            <h2 className="text-3xl md:text-[2.8rem] font-extrabold text-gray-900 tracking-[-0.02em]">
-                                Everything in <span className="bg-gradient-to-r from-sky-400 to-sky-600 bg-clip-text text-transparent">one place.</span>
-                            </h2>
-                            <p className="mt-3 text-base text-gray-400 max-w-lg mx-auto font-medium">
-                                Tibuwise makes saving fun, visual, and rewarding for kids.
-                            </p>
+                            <Reveal>
+                                <div className="tw-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-[0.15em] text-sky-600 mb-4">
+                                    <Sparkles className="w-3 h-3" />
+                                    Features
+                                </div>
+                            </Reveal>
+                            <Reveal delay={40}>
+                                <h2 className="text-3xl md:text-[2.8rem] font-extrabold text-gray-900 tracking-[-0.02em]">
+                                    Everything in <span className="tw-gradient-text">one place.</span>
+                                </h2>
+                            </Reveal>
+                            <Reveal delay={80}>
+                                <p className="mt-3 text-base text-gray-400 max-w-lg mx-auto font-medium">
+                                    Tibuwise makes saving fun, visual, and rewarding for kids.
+                                </p>
+                            </Reveal>
                         </div>
-                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
                             {[
                                 { icon: Coins, title: 'Coin Tracking', desc: 'Every coin dropped into the device is automatically counted and logged in real time.', gradient: 'from-amber-400 to-amber-600' },
                                 { icon: Target, title: 'Savings Goals', desc: 'Set goals with target amounts and deadlines. Watch the progress bar fill up!', gradient: 'from-emerald-400 to-emerald-600' },
@@ -558,12 +579,13 @@ export default function Welcome() {
                                 { icon: TrendingUp, title: 'Progress Reports', desc: 'Visual charts and stats so parents and kids can see saving habits over time.', gradient: 'from-violet-400 to-violet-600' },
                             ].map(({ icon: Icon, title, desc, gradient }, i) => (
                                 <Reveal key={title} delay={i * 60}>
-                                    <div className="group rounded-2xl border border-gray-100 p-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 bg-white">
-                                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center mb-3.5 shadow-sm`}>
+                                    <div className="tw-feature-card group rounded-2xl border border-gray-100/80 p-5 bg-white relative overflow-hidden">
+                                        <div className="tw-feature-card-shine" aria-hidden="true" />
+                                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center mb-3.5 shadow-sm relative z-[1]`}>
                                             <Icon className="w-5 h-5 text-white" />
                                         </div>
-                                        <h3 className="text-[15px] font-bold text-gray-900 mb-1">{title}</h3>
-                                        <p className="text-sm text-gray-400 leading-relaxed">{desc}</p>
+                                        <h3 className="text-[15px] font-bold text-gray-900 mb-1 relative z-[1]">{title}</h3>
+                                        <p className="text-sm text-gray-400 leading-relaxed relative z-[1]">{desc}</p>
                                     </div>
                                 </Reveal>
                             ))}
@@ -572,12 +594,19 @@ export default function Welcome() {
                 </section>
 
                 {/* ====== CTA ====== */}
-                <section id="cta" className="py-20 lg:py-28 bg-gradient-to-b from-[#F0F9FF] to-[#E0F2FE] border-t border-sky-100/40">
-                    <div className="max-w-3xl mx-auto px-6 text-center">
+                <section id="cta" className="py-20 lg:py-28 relative overflow-hidden">
+                    {/* CTA gradient background */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#F0F9FF] via-[#E8F4FE] to-[#DBEAFE]" />
+                    <div className="tw-cta-glow" aria-hidden="true" />
+
+                    <div className="max-w-3xl mx-auto px-6 text-center relative z-[1]">
                         <Reveal>
-                            <p className="text-xs font-bold uppercase tracking-[0.2em] text-sky-500 mb-3">Get started</p>
+                            <div className="tw-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-[0.15em] text-sky-600 mb-4">
+                                <Sparkles className="w-3 h-3" />
+                                Get started
+                            </div>
                             <h2 className="text-3xl md:text-[2.8rem] font-extrabold text-gray-900 mb-5 tracking-[-0.02em] leading-tight">
-                                Start building smart<br className="hidden sm:block" /> <span className="bg-gradient-to-r from-sky-400 to-sky-600 bg-clip-text text-transparent">money habits</span> today.
+                                Start building smart<br className="hidden sm:block" /> <span className="tw-gradient-text">money habits</span> today.
                             </h2>
                         </Reveal>
                         <Reveal delay={60}>
@@ -588,7 +617,7 @@ export default function Welcome() {
                         <Reveal delay={120}>
                             <Link
                                 href={login()}
-                                className="download-btn group inline-flex items-center gap-2 rounded-full bg-gray-900 px-8 py-3.5 text-sm font-semibold text-white hover:bg-gray-800 transition-all shadow-[0_4px_20px_rgba(0,0,0,0.15)] hover:shadow-[0_6px_28px_rgba(0,0,0,0.2)]"
+                                className="download-btn group inline-flex items-center gap-2 rounded-full bg-gray-900 px-8 py-3.5 text-sm font-semibold text-white hover:bg-gray-800 transition-all shadow-[0_4px_24px_rgba(0,0,0,0.12),0_1px_3px_rgba(0,0,0,0.08)]"
                             >
                                 <Download className="download-btn-icon w-4 h-4 transition-transform" />
                                 Get Started Free
@@ -599,7 +628,7 @@ export default function Welcome() {
                 </section>
 
                 {/* ====== FOOTER ====== */}
-                <footer className="py-7 bg-white border-t border-gray-100/60">
+                <footer className="py-7 bg-white border-t border-gray-100/50 relative">
                     <div className="max-w-6xl mx-auto px-6 lg:px-12 flex flex-col md:flex-row items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                             <img src="/tibuwise-icon.png" alt="Tibuwise" className="w-6 h-6 rounded-lg" />
@@ -612,7 +641,162 @@ export default function Welcome() {
 
             <style>{motionCSSVars}</style>
             <style>{`
-                /* Nav link animated underline */
+                /* ══ Premium Landing Base ══ */
+                .tw-landing {
+                    background: linear-gradient(180deg, #FAFBFC 0%, #F7F9FB 40%, #F5F8FA 100%);
+                    position: relative;
+                }
+
+                /* Ambient background - subtle noise/grain */
+                .tw-ambient-bg {
+                    position: fixed;
+                    inset: 0;
+                    pointer-events: none;
+                    z-index: 0;
+                    opacity: 0.4;
+                    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+                }
+
+                /* ══ Hero glow orbs ══ */
+                .tw-hero-glow {
+                    position: absolute;
+                    inset: 0;
+                    pointer-events: none;
+                    overflow: hidden;
+                }
+                .tw-glow-orb {
+                    position: absolute;
+                    border-radius: 50%;
+                    filter: blur(80px);
+                    opacity: 0.35;
+                }
+                .tw-glow-orb-1 {
+                    width: 400px; height: 400px;
+                    background: radial-gradient(circle, rgba(14,165,233,0.2), transparent 70%);
+                    top: -10%; left: 20%;
+                    animation: tw-orb-drift-1 12s ease-in-out infinite;
+                }
+                .tw-glow-orb-2 {
+                    width: 300px; height: 300px;
+                    background: radial-gradient(circle, rgba(56,189,248,0.15), transparent 70%);
+                    top: 30%; right: 10%;
+                    animation: tw-orb-drift-2 15s ease-in-out infinite;
+                }
+                .tw-glow-orb-3 {
+                    width: 250px; height: 250px;
+                    background: radial-gradient(circle, rgba(125,211,252,0.12), transparent 70%);
+                    bottom: 10%; left: 35%;
+                    animation: tw-orb-drift-3 10s ease-in-out infinite;
+                }
+
+                @keyframes tw-orb-drift-1 {
+                    0%, 100% { transform: translate(0, 0) scale(1); }
+                    33% { transform: translate(30px, 20px) scale(1.05); }
+                    66% { transform: translate(-20px, 10px) scale(0.95); }
+                }
+                @keyframes tw-orb-drift-2 {
+                    0%, 100% { transform: translate(0, 0) scale(1); }
+                    33% { transform: translate(-25px, -15px) scale(1.08); }
+                    66% { transform: translate(15px, -25px) scale(0.96); }
+                }
+                @keyframes tw-orb-drift-3 {
+                    0%, 100% { transform: translate(0, 0) scale(1); }
+                    50% { transform: translate(20px, -20px) scale(1.04); }
+                }
+
+                /* ══ Phone glow ring ══ */
+                .tw-phone-glow {
+                    position: absolute;
+                    inset: -20%;
+                    border-radius: 50%;
+                    background: radial-gradient(circle, rgba(14,165,233,0.12) 0%, rgba(14,165,233,0.04) 40%, transparent 70%);
+                    z-index: -1;
+                    animation: tw-phone-pulse 4s ease-in-out infinite;
+                }
+                @keyframes tw-phone-pulse {
+                    0%, 100% { transform: scale(1); opacity: 0.8; }
+                    50% { transform: scale(1.06); opacity: 1; }
+                }
+
+                /* ══ Gradient text with shimmer ══ */
+                .tw-gradient-text {
+                    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 40%, #7dd3fc 60%, #0ea5e9 100%);
+                    background-size: 200% auto;
+                    -webkit-background-clip: text;
+                    background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    animation: tw-shimmer 4s ease-in-out infinite;
+                }
+                @keyframes tw-shimmer {
+                    0%, 100% { background-position: 0% center; }
+                    50% { background-position: 100% center; }
+                }
+
+                /* ══ Section badge pill ══ */
+                .tw-badge {
+                    background: linear-gradient(135deg, rgba(14,165,233,0.06), rgba(56,189,248,0.08));
+                    border: 1px solid rgba(14,165,233,0.1);
+                }
+
+                /* ══ Section divider ══ */
+                .tw-section-divider::before {
+                    content: '';
+                    position: absolute;
+                    top: 0; left: 10%; right: 10%;
+                    height: 1px;
+                    background: linear-gradient(90deg, transparent, rgba(14,165,233,0.1) 30%, rgba(14,165,233,0.1) 70%, transparent);
+                }
+
+                /* ══ Feature card premium hover ══ */
+                .tw-feature-card {
+                    transition: transform 350ms cubic-bezier(0.22,1,0.36,1),
+                                box-shadow 350ms cubic-bezier(0.22,1,0.36,1),
+                                border-color 350ms ease-out;
+                    box-shadow: 0 1px 3px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.02);
+                }
+                .tw-feature-card:hover {
+                    transform: translateY(-4px);
+                    box-shadow: 0 8px 30px rgba(14,165,233,0.08), 0 2px 8px rgba(0,0,0,0.04);
+                    border-color: rgba(14,165,233,0.12);
+                }
+
+                /* Shine sweep on hover */
+                .tw-feature-card-shine {
+                    position: absolute;
+                    inset: 0;
+                    background: linear-gradient(
+                        105deg,
+                        transparent 40%,
+                        rgba(14,165,233,0.03) 45%,
+                        rgba(14,165,233,0.05) 50%,
+                        rgba(14,165,233,0.03) 55%,
+                        transparent 60%
+                    );
+                    background-size: 250% 100%;
+                    background-position: 200% 0;
+                    transition: background-position 600ms ease-out;
+                }
+                .tw-feature-card:hover .tw-feature-card-shine {
+                    background-position: -50% 0;
+                }
+
+                /* ══ CTA glow ══ */
+                .tw-cta-glow {
+                    position: absolute;
+                    top: 50%; left: 50%;
+                    transform: translate(-50%, -50%);
+                    width: 500px; height: 500px;
+                    border-radius: 50%;
+                    background: radial-gradient(circle, rgba(14,165,233,0.08) 0%, transparent 70%);
+                    filter: blur(60px);
+                    animation: tw-cta-pulse 6s ease-in-out infinite;
+                }
+                @keyframes tw-cta-pulse {
+                    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+                    50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+                }
+
+                /* ══ Nav link animated underline ══ */
                 .nav-link-underline {
                     position: relative;
                 }
@@ -623,7 +807,7 @@ export default function Welcome() {
                     bottom: -2px;
                     width: 100%;
                     height: 1.5px;
-                    background: currentColor;
+                    background: linear-gradient(90deg, #0ea5e9, #38bdf8);
                     transform: scaleX(0);
                     transform-origin: left center;
                     transition: transform var(--motion-dur-fast) var(--motion-ease-out);
@@ -632,23 +816,21 @@ export default function Welcome() {
                     transform: scaleX(1);
                 }
 
-                /* Download button micro-interaction */
+                /* ══ Download button micro-interaction ══ */
                 .download-btn {
-                    transition: transform var(--motion-dur-fast) var(--motion-ease-out), background-color 150ms, box-shadow var(--motion-dur-fast) var(--motion-ease-out);
+                    transition: transform var(--motion-dur-fast) var(--motion-ease-out),
+                                background-color 150ms,
+                                box-shadow 300ms ease-out;
                 }
                 .download-btn:hover {
                     transform: translateY(-2px);
+                    box-shadow: 0 6px 28px rgba(0,0,0,0.15), 0 2px_8px_rgba(0,0,0,0.08);
                 }
                 .download-btn:hover .download-btn-icon {
                     transform: translateY(2px);
                 }
 
-                @media (prefers-reduced-motion: reduce) {
-                    .nav-link-underline::after { transition: none; }
-                    .download-btn, .download-btn:hover { transform: none; transition: background-color 150ms; }
-                    .download-btn:hover .download-btn-icon { transform: none; }
-                }
-
+                /* ══ Floating animations ══ */
                 @keyframes float-slow {
                     0%, 100% { transform: translateY(0px) rotate(0deg); }
                     50% { transform: translateY(-10px) rotate(2deg); }
@@ -664,8 +846,17 @@ export default function Welcome() {
                 .animate-float-slow { animation: float-slow 6s ease-in-out infinite; }
                 .animate-float-medium { animation: float-medium 5s ease-in-out infinite 0.5s; }
                 .animate-float-fast { animation: float-fast 4.5s ease-in-out infinite 1s; }
+
+                /* ══ Reduced motion ══ */
                 @media (prefers-reduced-motion: reduce) {
+                    .nav-link-underline::after { transition: none; }
+                    .download-btn, .download-btn:hover { transform: none; transition: background-color 150ms; }
+                    .download-btn:hover .download-btn-icon { transform: none; }
                     .animate-float-slow, .animate-float-medium, .animate-float-fast { animation: none; }
+                    .tw-glow-orb-1, .tw-glow-orb-2, .tw-glow-orb-3 { animation: none; }
+                    .tw-phone-glow { animation: none; }
+                    .tw-gradient-text { animation: none; }
+                    .tw-cta-glow { animation: none; }
                 }
             `}</style>
         </>
