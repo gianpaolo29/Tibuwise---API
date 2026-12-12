@@ -740,10 +740,10 @@ export default function Welcome() {
                             {auth.user ? (
                                 <Link href={dashboard()} className="inline-flex items-center gap-1.5 rounded-full bg-gray-900 text-white hover:bg-gray-800 px-4 sm:px-5 py-2 text-[12px] sm:text-[13px] font-semibold transition-all shadow-[0_2px_8px_rgba(0,0,0,0.12)]">Dashboard</Link>
                             ) : (
-                                <Link href={login()} className="download-btn inline-flex items-center gap-1.5 rounded-full bg-gray-900 text-white hover:bg-gray-800 px-4 sm:px-5 py-2 text-[12px] sm:text-[13px] font-semibold transition-all shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
+                                <a href="https://github.com/gianpaolo29/Tibuwise---API/releases/download/v1.0.0/Tibuwise.apk" download className="download-btn inline-flex items-center gap-1.5 rounded-full bg-gray-900 text-white hover:bg-gray-800 px-4 sm:px-5 py-2 text-[12px] sm:text-[13px] font-semibold transition-all shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
                                     <Download className="download-btn-icon w-3.5 h-3.5 transition-transform" />
                                     Download
-                                </Link>
+                                </a>
                             )}
                             <button
                                 onClick={() => setMenuOpen(!menuOpen)}
@@ -981,8 +981,9 @@ export default function Welcome() {
                                 transition: 'opacity 600ms cubic-bezier(0.22,1,0.36,1) 520ms, transform 600ms cubic-bezier(0.22,1,0.36,1) 520ms',
                             }}
                         >
-                            <Link
-                                href={login()}
+                            <a
+                                href="https://github.com/gianpaolo29/Tibuwise---API/releases/download/v1.0.0/Tibuwise.apk"
+                                download
                                 className="download-btn group inline-flex items-center gap-3 sm:gap-4 rounded-full bg-gray-900 pl-4 pr-5 sm:pl-5 sm:pr-6 py-2.5 sm:py-3 hover:bg-gray-800 transition-all shadow-[0_4px_24px_rgba(0,0,0,0.12),0_1px_3px_rgba(0,0,0,0.08)]"
                             >
                                 <img src="/tibuwise-icon.png" alt="Tibuwise" className="w-8 h-8 sm:w-9 sm:h-9 rounded-full shrink-0 object-cover" />
@@ -991,7 +992,7 @@ export default function Welcome() {
                                     <p className="text-[14px] sm:text-[15px] text-white font-semibold leading-tight">Download the APK</p>
                                 </div>
                                 <Download className="download-btn-icon w-4 h-4 sm:w-5 sm:h-5 text-white ml-0.5 transition-transform" />
-                            </Link>
+                            </a>
                             <p className="mt-2.5 text-[12px] sm:text-[13px] text-gray-400/70">Version 1.0.0 &middot; Android 8+ &middot; Free, no ads</p>
                         </div>
                     </div>
