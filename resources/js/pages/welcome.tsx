@@ -740,7 +740,7 @@ export default function Welcome() {
                             {auth.user ? (
                                 <Link href={dashboard()} className="inline-flex items-center gap-1.5 rounded-full bg-gray-900 text-white hover:bg-gray-800 px-4 sm:px-5 py-2 text-[12px] sm:text-[13px] font-semibold transition-all shadow-[0_2px_8px_rgba(0,0,0,0.12)]">Dashboard</Link>
                             ) : (
-                                <a href="https://github.com/gianpaolo29/Tibuwise---API/releases/download/v1.0.0/Tibuwise.apk" download className="download-btn inline-flex items-center gap-1.5 rounded-full bg-gray-900 text-white hover:bg-gray-800 px-4 sm:px-5 py-2 text-[12px] sm:text-[13px] font-semibold transition-all shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
+                                <a href="https://github.com/gianpaolo29/Tibuwise-App/releases/download/v1.0.0/TibuWise.v1.apk" download className="download-btn inline-flex items-center gap-1.5 rounded-full bg-gray-900 text-white hover:bg-gray-800 px-4 sm:px-5 py-2 text-[12px] sm:text-[13px] font-semibold transition-all shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
                                     <Download className="download-btn-icon w-3.5 h-3.5 transition-transform" />
                                     Download
                                 </a>
@@ -982,7 +982,7 @@ export default function Welcome() {
                             }}
                         >
                             <a
-                                href="https://github.com/gianpaolo29/Tibuwise---API/releases/download/v1.0.0/Tibuwise.apk"
+                                href="https://github.com/gianpaolo29/Tibuwise-App/releases/download/v1.0.0/TibuWise.v1.apk"
                                 download
                                 className="download-btn group inline-flex items-center gap-3 sm:gap-4 rounded-full bg-gray-900 pl-4 pr-5 sm:pl-5 sm:pr-6 py-2.5 sm:py-3 hover:bg-gray-800 transition-all shadow-[0_4px_24px_rgba(0,0,0,0.12),0_1px_3px_rgba(0,0,0,0.08)]"
                             >
