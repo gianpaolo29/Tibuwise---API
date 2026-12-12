@@ -70,9 +70,18 @@ class DeviceCoinController extends Controller
                 continue;
             }
 
+            // Prefer explicit timestamp; fall back to age_seconds offset; default to now
+            if (! empty($coinData['deposited_at'])) {
+                $depositedAt = Carbon::parse($coinData['deposited_at']);
+            } elseif (isset($coinData['age_seconds']) && $coinData['age_seconds'] >= 0) {
+                $depositedAt = $now->copy()->subSeconds($coinData['age_seconds']);
+            } else {
+                $depositedAt = $now->copy();   // unknown time (age_seconds = -1)
+            }
+
             $lastCoin = $device->coins()->create([
                 'denomination' => $coinData['denomination'],
-                'deposited_at' => $now->copy()->subSeconds($coinData['age_seconds']),
+                'deposited_at' => $depositedAt,
                 'received_at' => $now,
                 'client_id' => $clientId,
             ]);
